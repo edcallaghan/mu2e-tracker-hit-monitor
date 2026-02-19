@@ -30,6 +30,7 @@ class TrackerMonitor{
     void Listen();
 
     InterfaceTuple Snapshot(unsigned int, const char*);
+    unsigned int HandlerCount();
 
   protected:
     unsigned int port;
@@ -37,6 +38,8 @@ class TrackerMonitor{
     std::map<uint16_t, std::vector< std::shared_ptr< Aggregator<DoubleVectorPtr> > > > aggregators;
     std::map<uint16_t, std::map< std::string, RecentBuffer<DoubleVectorPtr> > > buffers;
     std::map<uint16_t, std::map< std::string, TimeseriesManager<DoubleVectorPtr> > > managers;
+    unsigned int handler_count;
+    std::mutex mutex;
 
     int sfd;
     int initialize_server(unsigned int, unsigned int);

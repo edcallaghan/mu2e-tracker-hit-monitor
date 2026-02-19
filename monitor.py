@@ -6,6 +6,7 @@ import argparse
 from functools import partial
 from matplotlib import animation
 from matplotlib import pyplot as plt
+from matplotlib.colors import LogNorm
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 import numpy  as np
 from datetime import datetime
@@ -19,10 +20,14 @@ def update(monitor, panelid, label, img):
         dx = xx[-1] - xx[0]
         dy = len(yy[0])
         extent = (-dx, 0, 0, +dy)
-    yy = np.array(yy).T
-    img.set_data(yy)
-    img.set_extent(extent)
-    img.set_norm(None)
+    try:
+        #print(len(xx), len(yy))
+        yy = np.array(yy).T
+        img.set_data(yy)
+        img.set_extent(extent)
+        img.set_norm(None)
+    except Exception as e:
+        print('exception: %s' % str(e))
     return img
 
 def init(img, monitor, panelid, label):

@@ -6,7 +6,7 @@
 
 TrackerMonitor::TrackerMonitor(unsigned int port, unsigned int backlog,
                                unsigned int window, unsigned int lifetime):
-        port(port), backlog(backlog){
+        port(port), backlog(backlog), handler_count(0){
     // fixed...
     unsigned int npanels = 216;
 
@@ -106,6 +106,7 @@ void TrackerMonitor::foyer(){
             throw std::runtime_error("bad client connection");
         }
 
+        std::cout << "connection made" << std::endl;
         HitConnection connection(cfd, address, addrlen);
         std::thread child(f, connection);
         child.detach();
@@ -113,6 +114,7 @@ void TrackerMonitor::foyer(){
 }
 
 void TrackerMonitor::handler(HitConnection connection){
+    {std::lock_guard guard(this->mutex); this->handler_count++;}
     Hit hit;
     while (connection.Next(hit)){
         uint16_t plane = (hit.StrawId() & 0xFC00) >> 10;
@@ -124,6 +126,7 @@ void TrackerMonitor::handler(HitConnection connection){
         }
     }
     connection.Close();
+    {std::lock_guard guard(this->mutex); this->handler_count--;}
 }
 
 InterfaceTuple TrackerMonitor::Snapshot(unsigned int panel, const char* label){
@@ -133,5 +136,11 @@ InterfaceTuple TrackerMonitor::Snapshot(unsigned int panel, const char* label){
     std::vector< std::vector< double > > values;
     buffer.FillAxes(times, values);
     auto rv = std::make_pair(std::move(times), std::move(values));
+    return rv;
+}
+
+unsigned int TrackerMonitor::HandlerCount(){
+    std::lock_guard guard(this->mutex);
+    auto rv = this->handler_count;
     return rv;
 }
