@@ -67,12 +67,16 @@ int TrackerMonitor::initialize_server(unsigned int port, unsigned int backlog){
         throw std::runtime_error("bad socket fd");
     }
 
-    // set options
+    // set options (set individually; some platforms reject OR'd optname)
     int opt = 1;
-    if (setsockopt(rv, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT,
-                   &opt, sizeof(opt)) != 0){
-        throw std::runtime_error("failed to set socket options");
+    if (setsockopt(rv, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) != 0){
+        throw std::runtime_error("failed to set SO_REUSEADDR");
     }
+#ifdef SO_REUSEPORT
+    if (setsockopt(rv, SOL_SOCKET, SO_REUSEPORT, &opt, sizeof(opt)) != 0){
+        throw std::runtime_error("failed to set SO_REUSEPORT");
+    }
+#endif
 
     // bind to port
     struct sockaddr_in address;
@@ -114,7 +118,7 @@ void TrackerMonitor::foyer(){
 }
 
 void TrackerMonitor::handler(HitConnection connection){
-    {std::lock_guard guard(this->mutex); this->handler_count++;}
+    {std::lock_guard<std::mutex> guard(this->mutex); this->handler_count++;}
     Hit hit;
     while (connection.Next(hit)){
         uint16_t plane = (hit.StrawId() & 0xFC00) >> 10;
@@ -126,7 +130,7 @@ void TrackerMonitor::handler(HitConnection connection){
         }
     }
     connection.Close();
-    {std::lock_guard guard(this->mutex); this->handler_count--;}
+    {std::lock_guard<std::mutex> guard(this->mutex); this->handler_count--;}
 }
 
 InterfaceTuple TrackerMonitor::Snapshot(unsigned int panel, const char* label){
@@ -140,7 +144,7 @@ InterfaceTuple TrackerMonitor::Snapshot(unsigned int panel, const char* label){
 }
 
 unsigned int TrackerMonitor::HandlerCount(){
-    std::lock_guard guard(this->mutex);
+    std::lock_guard<std::mutex> guard(this->mutex);
     auto rv = this->handler_count;
     return rv;
 }

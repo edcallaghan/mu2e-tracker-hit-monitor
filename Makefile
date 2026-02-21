@@ -3,6 +3,7 @@
 # July 2025
 
 CPPFLAGS=-g -fPIC
+PY_LDFLAGS=$(shell python3-config --ldflags --embed)
 OBJS=Hit.o HitConnection.o RecentBuffer.o TrackerMonitor.o
 LDFLAGS=
 
@@ -17,7 +18,7 @@ gcc: backend swig
 	g++ -c $(CPPFLAGS) $(shell python3-config --includes) TrackerMonitor_wrap.cxx
 
 ld: gcc
-	g++ -shared $(OBJS) TrackerMonitor_wrap.o -o _TrackerMonitor.so
+	g++ -shared $(OBJS) TrackerMonitor_wrap.o $(PY_LDFLAGS) -o _TrackerMonitor.so
 
 debug: debug.cpp $(OBJS)
 	g++ -o $@ $(STD) $(INCLUDE) $^

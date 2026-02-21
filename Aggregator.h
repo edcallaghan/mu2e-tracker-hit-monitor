@@ -48,14 +48,14 @@ void Aggregator<T>::Initialize(){
 template<typename T>
 void Aggregator<T>::Consume(Hit hit){
     // protect state and defer to user implementation
-    std::lock_guard(this->mutex);
+    std::lock_guard<std::mutex> guard(this->mutex);
     this->consume(hit);
 };
 
 template<typename T>
 void Aggregator<T>::DigestInto(RecentBuffer<T>& buffer){
     // lock state while flushing to buffer
-    std::lock_guard(this->mutex);
+    std::lock_guard<std::mutex> guard(this->mutex);
     this->postprocess();
     auto snapshot = this->snapshot();
     buffer.Insert(snapshot);
