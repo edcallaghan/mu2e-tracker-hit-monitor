@@ -13,7 +13,7 @@ void RecentBuffer<DoubleVectorPtr>::FillAxes(std::vector<double>& x,
     x.resize(this->size());
     y.resize(this->size());
 
-    std::lock_guard(this->mutex);
+    std::lock_guard<std::mutex> guard(this->mutex);
     size_t i = 0;
     for (const auto& item: this->list){
         x[i] = (static_cast<double>(item.first));
